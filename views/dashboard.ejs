@@ -1,0 +1,26 @@
+<!-- views/dashboard.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Asset Forecast Bot</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-gray-100">
+  <div class="flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded shadow-md max-w-md w-full text-center">
+      <h1 class="text-2xl font-bold mb-4">Asset Forecast Bot</h1>
+
+      <% if (forecast) { %>
+        <p class="mb-2">Forecast for: <strong><%= forecast.asset %></strong></p>
+        <p class="mb-2">Predicted Price: <strong><%= forecast.price %> ETH</strong></p>
+        <p class="mb-4">Confidence: <%= forecast.confidence %></p>
+        <p>Forecast Years: <strong><%= forecast.years %></strong></p>
+      <% } else { %>
+        <p class="mb-4 text-red-500">No forecast data available.</p>
+      <% } %>
+
+      <a href="/" class="text-blue-600 hover:underline">← Back</a>
+    </div>
+  </div>
+</body>
+</html>

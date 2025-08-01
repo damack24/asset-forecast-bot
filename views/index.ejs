@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Asset Forecast Bot</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <form action="/forecast" method="POST" class="bg-white p-8 rounded-xl shadow-md max-w-md w-full hover:bg-blue-50 hover:shadow-lg transition-all duration-200">
+    <h1 class="text-2xl font-bold mb-6 text-center">Asset Forecast Bot</h1>
+
+    <label class="block mb-2 font-medium text-gray-700">Asset Name</label>
+    <input name="assetName" type="text" required class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+    <label class="block mb-2 font-medium text-gray-700">Current Price (ETH)</label>
+    <input name="currentPrice" type="number" step="0.0001" required class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+
+    <label class="block mb-2 font-medium text-gray-700">Years Into Future</label>
+    <input name="years" type="number" min="1" value="1" required class="w-full p-2 mb-6 border rounded focus:outline-none focus:ring-2 focus:ring-blue-300" />
+
+    <button type="submit" class="w-full bg-blue-600 text-white font-bold p-2 rounded hover:bg-yellow-400 hover:text-black transition duration-200">
+      Predict Future Value
+    </button>
+  </form>
+</body>
+</html>

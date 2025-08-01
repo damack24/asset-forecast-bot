@@ -1,0 +1,45 @@
+/* public/styles.css */
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #0f1115;
+  color: #ffffff;
+  margin: 0;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: #00ffc8;
+  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+}
+
+p {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+strong {
+  color: #fffb00;
+  font-weight: bold;
+}
+
+a {
+  margin-top: 2rem;
+  padding: 0.6rem 1.2rem;
+  background-color: #00ffc8;
+  color: #0f1115;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(0, 255, 200, 0.4);
+  transition: background-color 0.3s ease;
+}
+
+a:hover {
+  background-color: #00d6ab;
+}
