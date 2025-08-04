@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const bodyParser = require('body-parser');
 const app = express();
+const { calculateReturns, generateAdvice } = require('./investmentInsight');
 
 // Middleware
 app.use(express.static(path.join(__dirname, 'public')));
@@ -47,9 +48,22 @@ app.post('/forecast', (req, res) => {
     confidence
   };
 
-  res.render('dashboard', { forecast });
+  // Simulate past low/high prices
+  const low = parsedPrice * 0.6;
+  const high = parsedPrice * 1.8;
+  const pastPrice = parsedPrice / Math.pow(baseGrowth, parsedYears);
+
+  const returnIfInvested = calculateReturns(pastPrice, parsedPrice);
+  const advice = generateAdvice(low, high);
+
+  res.render('dashboard', {
+    forecast,
+    returnIfInvested,
+    advice
+  });
 });
 
+// Start server
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

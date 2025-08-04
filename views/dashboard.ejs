@@ -10,11 +10,27 @@
     <div class="bg-white p-8 rounded shadow-md max-w-md w-full text-center">
       <h1 class="text-2xl font-bold mb-4">Asset Forecast Bot</h1>
 
-      <% if (forecast) { %>
+      <% if (forecast) { 
+          const totalInvested = (forecast.price * forecast.years).toFixed(2);
+          const projectedValue = (forecast.price * (1 + (forecast.confidence === 'High' ? 0.8 : forecast.confidence === 'Medium' ? 0.4 : 0.1)) * forecast.years).toFixed(2);
+          let advice = 'Consider researching more before investing.';
+          if (forecast.confidence === 'High') {
+            advice = 'Strong potential — monitor closely and consider long-term holding.';
+          } else if (forecast.confidence === 'Medium') {
+            advice = 'Decent opportunity — evaluate your entry point.';
+          }
+      %>
         <p class="mb-2">Forecast for: <strong><%= forecast.asset %></strong></p>
         <p class="mb-2">Predicted Price: <strong><%= forecast.price %> ETH</strong></p>
         <p class="mb-4">Confidence: <%= forecast.confidence %></p>
         <p>Forecast Years: <strong><%= forecast.years %></strong></p>
+
+        <hr class="my-4">
+
+        <p class="mb-2">If invested for <%= forecast.years %> years:</p>
+        <p class="font-semibold text-green-600">Projected Value: <%= projectedValue %> ETH</p>
+        <p class="mb-2 text-gray-700">Total Invested: <%= totalInvested %> ETH</p>
+        <p class="italic text-blue-500 mt-3">Advice: <%= advice %></p>
       <% } else { %>
         <p class="mb-4 text-red-500">No forecast data available.</p>
       <% } %>
