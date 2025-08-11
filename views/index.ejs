@@ -6,21 +6,111 @@
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center">
-  <form action="/forecast" method="POST" class="bg-white p-8 rounded-xl shadow-md max-w-md w-full hover:bg-blue-50 hover:shadow-lg transition-all duration-200">
+  <form id="forecastForm" action="/forecast" method="POST" class="bg-white p-8 rounded-xl shadow-md max-w-md w-full">
     <h1 class="text-2xl font-bold mb-6 text-center">Asset Forecast Bot</h1>
 
+    <!-- Asset Name -->
     <label class="block mb-2 font-medium text-gray-700">Asset Name</label>
-    <input name="assetName" type="text" required class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    <input name="assetName" type="text" required
+      class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
 
+    <!-- Current Price -->
     <label class="block mb-2 font-medium text-gray-700">Current Price (ETH)</label>
-    <input name="currentPrice" type="number" step="0.0001" required class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+    <input name="currentPrice" type="number" step="0.0001" required
+      class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
 
+    <!-- Years Into Future -->
     <label class="block mb-2 font-medium text-gray-700">Years Into Future</label>
-    <input name="years" type="number" min="1" value="1" required class="w-full p-2 mb-6 border rounded focus:outline-none focus:ring-2 focus:ring-blue-300" />
+    <input name="years" type="number" min="1" value="1" required
+      class="w-full p-2 mb-6 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
 
-    <button type="submit" class="w-full bg-blue-600 text-white font-bold p-2 rounded hover:bg-yellow-400 hover:text-black transition duration-200">
+    <!-- Predict Button -->
+    <button type="submit" id="forecastBtn" disabled
+      class="w-full bg-blue-600 text-white font-bold p-2 rounded hover:bg-blue-700 transition">
       Predict Future Value
     </button>
+
+    <!-- Connect Wallet Button -->
+    <button type="button" id="connectWalletBtn"
+      class="w-full bg-green-600 text-white font-bold p-2 rounded hover:bg-green-700 transition mt-2">
+      Connect Wallet
+    </button>
+
+    <!-- Stripe Paywall -->
+    <a href="https://buy.stripe.com/00w3cv4XYcKp5K679XbAs05" target="_blank"
+       class="block w-full bg-purple-600 text-white font-bold p-2 rounded hover:bg-purple-700 text-center mt-2">
+      Unlock Premium Access
+    </a>
+
+    <!-- Download eBook Button (hidden until premium) -->
+    <a id="downloadEbookBtn" href="#" style="display:none;"
+       class="w-full bg-yellow-500 text-white font-bold p-2 rounded hover:bg-yellow-600 block text-center mt-4">
+       📚 Download "The Gold Rush 2025" eBook
+    </a>
+
+    <!-- Wallet Address Display -->
+    <p id="walletAddress" class="text-center text-gray-600 mt-2"></p>
+
   </form>
+
+  <!-- Scripts -->
+  <script src="/walletConnect.js"></script>
+  <script>
+    let walletAddress = "";
+    let freeUses = localStorage.getItem("freeUses") ? parseInt(localStorage.getItem("freeUses")) : 10;
+
+    // Update forecast button text based on free uses
+    function updateForecastButton() {
+      const forecastBtn = document.getElementById("forecastBtn");
+      if (freeUses > 0) {
+        forecastBtn.disabled = false;
+        forecastBtn.innerText = `Predict Future Value (${freeUses} Free Left)`;
+      } else {
+        forecastBtn.disabled = true;
+        forecastBtn.innerText = "Premium Required";
+      }
+    }
+    updateForecastButton();
+
+    document.getElementById("connectWalletBtn").addEventListener("click", async () => {
+      if (window.ethereum) {
+        try {
+          const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+          walletAddress = accounts[0];
+          document.getElementById("walletAddress").innerText = walletAddress;
+
+          const res = await fetch(`/check-payment?wallet=${walletAddress}`);
+          const data = await res.json();
+
+          if (data.paid) {
+            document.getElementById("forecastBtn").disabled = false;
+            document.getElementById("forecastBtn").innerText = "Predict Future Value (Unlimited)";
+            const ebookBtn = document.getElementById("downloadEbookBtn");
+            ebookBtn.style.display = "block";
+            ebookBtn.href = `/download-ebook?wallet=${walletAddress}`;
+          }
+        } catch (err) {
+          console.error("Wallet connection failed", err);
+        }
+      } else {
+        alert("Please install MetaMask to connect your wallet.");
+      }
+    });
+
+    // Reduce free uses after each forecast submit
+    document.getElementById("forecastForm").addEventListener("submit", (e) => {
+      const premium = document.getElementById("downloadEbookBtn").style.display === "block";
+      if (!premium) {
+        if (freeUses > 0) {
+          freeUses--;
+          localStorage.setItem("freeUses", freeUses);
+          updateForecastButton();
+        } else {
+          e.preventDefault();
+          alert("You have used your 10 free forecasts. Please purchase Premium Access.");
+        }
+      }
+    });
+  </script>
 </body>
 </html>
